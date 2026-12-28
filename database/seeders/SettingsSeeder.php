@@ -15,6 +15,7 @@ class SettingsSeeder extends Seeder
             'seo' => ['seo_default_title', 'seo_default_description', 'analytics_provider', 'analytics_measurement_id', 'search_console_verification'],
             'home' => ['home_hero_badge', 'home_hero_title', 'home_hero_subtitle', 'home_show_testimonials', 'lead_magnet_url', 'lead_magnet_title', 'lead_magnet_description'],
             'mail' => ['lead_notification_email', 'mail_from_name', 'mail_from_address'],
+            'payment' => ['payment_bank_name', 'payment_bank_account_name', 'payment_bank_account_number', 'payment_qris_image', 'payment_qris_note', 'payment_invoice_note', 'payment_manual_note'],
         ];
 
         foreach ($groups as $group => $keys) {

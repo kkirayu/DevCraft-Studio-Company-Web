@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Site\AboutController;
 use App\Http\Controllers\Site\AnalyticsController;
+use App\Http\Controllers\Site\CartController;
 use App\Http\Controllers\Site\ContactController;
 use App\Http\Controllers\Site\CostEstimatorController;
 use App\Http\Controllers\Site\DesignPreviewController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\PackageController;
+use App\Http\Controllers\Site\PaymentController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PortfolioController;
 use App\Http\Controllers\Site\ServiceController;
@@ -22,6 +24,21 @@ Route::get('/layanan/{service}', [ServiceController::class, 'show'])->name('laya
 Route::get('/paket', [PackageController::class, 'index'])->name('paket.index');
 Route::get('/paket/bandingkan', [PackageController::class, 'compare'])->name('paket.compare');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('paket.show');
+
+Route::get('/keranjang', [CartController::class, 'index'])->name('keranjang.index');
+Route::post('/keranjang/coupon', [CartController::class, 'applyCoupon'])->name('keranjang.coupon');
+Route::delete('/keranjang/coupon', [CartController::class, 'removeCoupon'])->name('keranjang.coupon.remove');
+Route::post('/keranjang/{package}', [CartController::class, 'add'])->name('keranjang.add');
+Route::patch('/keranjang/{package}', [CartController::class, 'update'])->name('keranjang.update');
+Route::delete('/keranjang/{package}', [CartController::class, 'remove'])->name('keranjang.remove');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/pesanan/{order}/bukti-bayar', [PaymentController::class, 'storeProof'])->name('pesanan.proof.store');
+    Route::get('/pesanan/{order}/bukti-bayar/{proof}', [PaymentController::class, 'downloadProof'])->name('pesanan.proof.download');
+    Route::post('/checkout', [CartController::class, 'checkout'])->name('checkout.store');
+    Route::get('/pesanan/status', [CartController::class, 'tracking'])->name('pesanan.status');
+    Route::get('/pesanan-saya', [CartController::class, 'myOrders'])->name('pesanan.saya');
+});
 
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
 Route::get('/portfolio/{project}', [PortfolioController::class, 'show'])->name('portfolio.show');

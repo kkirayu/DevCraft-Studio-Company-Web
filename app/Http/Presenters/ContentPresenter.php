@@ -2,6 +2,7 @@
 
 namespace App\Http\Presenters;
 
+use App\Models\Coupon;
 use App\Models\Faq;
 use App\Models\Package;
 use App\Models\PortfolioProject;
@@ -104,6 +105,26 @@ class ContentPresenter
     /** @return array<string, mixed> */
     public static function packageCard(Package $package): array
     {
+        $coupon = Coupon::query()
+            ->where('is_active', true)
+            ->where(function ($query) {
+                $query->whereNull('starts_at')->orWhere('starts_at', '<=', now());
+            })
+            ->where(function ($query) {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+            })
+            ->get()
+            ->filter(fn (Coupon $item) => $item->discountFor((float) ($package->price_amount ?? 0)) > 0)
+            ->sortByDesc(fn (Coupon $item) => $item->discountFor((float) ($package->price_amount ?? 0)))
+            ->first();
+
+        $discountLabel = null;
+        if ($coupon) {
+            $discountLabel = $coupon->type === 'percentage'
+                ? '-'.rtrim(rtrim(number_format((float) $coupon->value, 2, ',', '.'), '0'), ',').'%'
+                : 'Diskon Rp '.number_format((int) $coupon->discountFor((float) ($package->price_amount ?? 0)), 0, ',', '.');
+        }
+
         return [
             'id' => $package->id,
             'name' => $package->name,
@@ -119,6 +140,7 @@ class ContentPresenter
             'timeline_label' => $package->timeline_label,
             'is_featured' => $package->is_featured,
             'has_visible_price' => $package->hasVisiblePrice(),
+            'discount_label' => $discountLabel,
             'url' => '/paket/'.$package->slug,
         ];
     }

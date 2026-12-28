@@ -20,6 +20,9 @@ class AuthenticatedSessionController extends Controller
     {
         return Inertia::render('auth/login', [
             'canResetPassword' => Route::has('password.request'),
+            'googleConfigured' => filled(config('services.google.client_id'))
+                && filled(config('services.google.client_secret'))
+                && filled(config('services.google.redirect')),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -34,6 +37,10 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $request->user()?->forceFill(['last_login_at' => now()])->save();
+
+        if ($request->user()?->role->value === 'customer') {
+            return redirect()->route('pesanan.saya');
+        }
 
         return redirect()->intended(route('admin.dashboard', absolute: false));
     }

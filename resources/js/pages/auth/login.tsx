@@ -12,9 +12,11 @@ import { Label } from '@/components/ui/label';
 export default function Login({
     status,
     canResetPassword,
+    googleConfigured,
 }: {
     status?: string;
     canResetPassword: boolean;
+    googleConfigured: boolean;
 }) {
     const form = useForm({
         email: '',
@@ -31,9 +33,9 @@ export default function Login({
 
     return (
         <AuthShell
-            title="Masuk ke admin"
-            heading="Masuk ke admin"
-            description="Gunakan akun administrator DevCraft Studio untuk mengelola konten dan prospek."
+            title="Masuk"
+            heading="Masuk ke DevCraft"
+            description="Masuk sebagai pelanggan untuk melihat pesanan, atau sebagai tim untuk mengelola admin."
             footer={
                 canResetPassword ? (
                     <p>
@@ -102,11 +104,17 @@ export default function Login({
                     )}
                     Masuk
                 </Button>
+
+                {googleConfigured ? (
+                    <>
+                        <div className="relative my-1"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div><div className="relative flex justify-center"><span className="bg-white px-3 text-xs text-muted-foreground">atau</span></div></div>
+                        <Button asChild variant="outline" className="w-full rounded-xl"><a href="/auth/google/redirect">Masuk dengan Google</a></Button>
+                    </>
+                ) : null}
             </form>
 
             <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
-                Tidak ada pendaftaran mandiri. Akun baru dibuat melalui undangan email atau ditambahkan langsung oleh Super Admin
-                di menu Pengguna.
+                Pelanggan dapat <Link href="/daftar" className="font-semibold text-brand-700 hover:underline">mendaftar akun baru</Link>. Akun tim tetap dibuat melalui undangan atau menu Pengguna.
             </p>
         </AuthShell>
     );

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SettingRequest;
 use App\Mail\TestMail;
 use App\Models\MailDelivery;
+use App\Models\Media;
+use App\Services\ImageUploader;
 use App\Services\ActivityLogger;
 use App\Services\LeadNotifier;
 use App\Support\Settings;
@@ -30,6 +32,8 @@ class SettingController extends Controller
         'lead_magnet_url', 'lead_magnet_title', 'lead_magnet_description',
         'lead_notification_email', 'mail_from_name', 'mail_from_address',
         'smtp_host', 'smtp_port', 'smtp_username', 'smtp_encryption',
+        'payment_bank_name', 'payment_bank_account_name', 'payment_bank_account_number',
+        'payment_qris_image', 'payment_qris_note', 'payment_invoice_note', 'payment_manual_note',
     ];
 
     public function edit(): Response
@@ -56,7 +60,27 @@ class SettingController extends Controller
         $data = $request->validated();
 
         foreach (self::TEXT_KEYS as $key) {
+            if ($key === 'payment_qris_image' && $request->hasFile('payment_qris_file')) {
+                continue;
+            }
+
             Settings::set($key, $data[$key] ?? null, $this->group($key));
+        }
+
+        if ($request->hasFile('payment_qris_file')) {
+            $stored = ImageUploader::store($request->file('payment_qris_file'), 'payment');
+            Media::query()->create([
+                'file_path' => $stored['path'],
+                'original_name' => $request->file('payment_qris_file')->getClientOriginalName(),
+                'mime_type' => $stored['mime'],
+                'size' => $stored['size'],
+                'width' => $stored['width'],
+                'height' => $stored['height'],
+                'alt_text' => 'QRIS DevCraft Studio',
+                'uploaded_by' => $request->user()?->id,
+            ]);
+
+            Settings::set('payment_qris_image', url('/storage/'.$stored['path']), 'payment');
         }
 
         Settings::set('home_show_testimonials', $request->boolean('home_show_testimonials') ? '1' : '0', 'home');
@@ -106,6 +130,7 @@ class SettingController extends Controller
             str_starts_with($key, 'seo_'), str_starts_with($key, 'analytics_'), str_starts_with($key, 'search_console') => 'seo',
             str_starts_with($key, 'home_') => 'home',
             str_starts_with($key, 'smtp_'), str_starts_with($key, 'mail_'), str_starts_with($key, 'lead_notification') => 'mail',
+            str_starts_with($key, 'payment_') => 'payment',
             default => 'general',
         };
     }

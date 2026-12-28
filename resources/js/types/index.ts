@@ -57,6 +57,7 @@ export interface SharedProps {
     whatsapp: { configured: boolean; url: string | null };
     navigation: { services: { title: string; slug: string }[] };
     auth: { user: AuthUser | null };
+    cart: { count: number };
     flash: {
         success: string | null;
         warning: string | null;
@@ -258,6 +259,7 @@ export interface PackageCard {
     timeline_label: string | null;
     is_featured: boolean;
     has_visible_price: boolean;
+    discount_label: string | null;
     url: string;
 }
 

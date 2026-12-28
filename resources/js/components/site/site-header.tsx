@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Menu, MessageCircle } from 'lucide-react';
+import { ArrowRight, Menu, MessageCircle, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 
 import Logo from '@/components/site/logo';
@@ -24,7 +24,7 @@ const SECONDARY_NAV = [
 ];
 
 export default function SiteHeader() {
-    const { site, whatsapp } = usePage<SharedProps>().props;
+    const { site, whatsapp, auth, cart } = usePage<SharedProps>().props;
     const { url } = usePage();
     const [open, setOpen] = useState(false);
 
@@ -52,6 +52,10 @@ export default function SiteHeader() {
                 </nav>
 
                 <div className="hidden items-center gap-2 md:flex">
+                    <Link href="/keranjang" aria-label="Keranjang" className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-navy transition-colors hover:bg-brand-50 hover:text-brand-700">
+                        <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+                        {cart.count > 0 ? <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[0.65rem] font-bold text-white">{cart.count}</span> : null}
+                    </Link>
                     <Link
                         href="/tim"
                         aria-current={isActive('/tim') ? 'page' : undefined}
@@ -73,12 +77,21 @@ export default function SiteHeader() {
                             WhatsApp
                         </a>
                     ) : null}
-                    <Button asChild size="sm" className="h-9 rounded-lg px-4">
-                        <Link href="/kontak">
-                            Konsultasi
-                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                    </Button>
+                    {auth.user ? (
+                        <>
+                            {auth.user.role === 'customer' ? (
+                                <>
+                                    <Button asChild size="sm" variant="outline" className="h-9 rounded-lg px-3"><Link href="/pesanan-saya">Pesanan Saya</Link></Button>
+                                </>
+                            ) : null}
+                            <Link href="/logout" method="post" as="button" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700">Keluar</Link>
+                        </>
+                    ) : (
+                        <>
+                            <Link href="/daftar" className="rounded-lg px-2 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-brand-700">Daftar</Link>
+                            <Button asChild size="sm" className="h-9 rounded-lg px-4"><Link href="/login">Masuk</Link></Button>
+                        </>
+                    )}
                 </div>
 
                 <Dialog open={open} onOpenChange={setOpen}>
@@ -97,6 +110,7 @@ export default function SiteHeader() {
                             <Logo name={site.brand.name ?? 'DevCraft Studio'} />
                         </div>
                         <nav aria-label="Navigasi mobile" className="flex flex-col gap-0.5 p-4">
+                            {!auth.user ? <Link href="/keranjang" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-700">Keranjang</Link> : null}
                             {NAV.map((item) => (
                                 <Link
                                     key={item.href}
@@ -113,7 +127,18 @@ export default function SiteHeader() {
                             ))}
                         </nav>
                         <div className="mt-auto space-y-2 border-t border-border p-4">
-                            <Button asChild className="w-full">
+                            {auth.user ? (
+                                auth.user.role === 'customer' ? (
+                                    <>
+                                        <Button asChild className="w-full"><Link href="/keranjang" onClick={() => setOpen(false)}>Keranjang</Link></Button>
+                                        <Button asChild variant="outline" className="w-full"><Link href="/pesanan-saya" onClick={() => setOpen(false)}>Pesanan Saya</Link></Button>
+                                    </>
+                                ) : null
+                            ) : (
+                                <Button asChild className="w-full"><Link href="/login" onClick={() => setOpen(false)}>Masuk</Link></Button>
+                            )}
+                            {auth.user ? <Link href="/logout" method="post" as="button" onClick={() => setOpen(false)} className="inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-navy">Keluar</Link> : <Link href="/daftar" onClick={() => setOpen(false)} className="inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-navy">Daftar</Link>}
+                            <Button asChild variant="outline" className="w-full">
                                 <Link href="/kontak" onClick={() => setOpen(false)}>
                                     Konsultasi proyek
                                 </Link>

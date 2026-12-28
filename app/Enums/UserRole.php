@@ -9,6 +9,7 @@ enum UserRole: string
     case ContentManager = 'content_manager';
     case Sales = 'sales';
     case Worker = 'worker';
+    case Customer = 'customer';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum UserRole: string
             self::ContentManager => 'Content Manager',
             self::Sales => 'Sales',
             self::Worker => 'Pekerja / Produksi',
+            self::Customer => 'Pelanggan',
         };
     }
 

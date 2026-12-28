@@ -49,6 +49,14 @@ class SettingRequest extends FormRequest
             'smtp_username' => ['nullable', 'string', 'max:180'],
             'smtp_password' => ['nullable', 'string', 'max:300'],
             'smtp_encryption' => ['nullable', 'string', 'max:20'],
+            'payment_bank_name' => ['nullable', 'string', 'max:120'],
+            'payment_bank_account_name' => ['nullable', 'string', 'max:120'],
+            'payment_bank_account_number' => ['nullable', 'string', 'max:80'],
+            'payment_qris_image' => ['nullable', 'url', 'max:500'],
+            'payment_qris_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:4096'],
+            'payment_qris_note' => ['nullable', 'string', 'max:300'],
+            'payment_invoice_note' => ['nullable', 'string', 'max:300'],
+            'payment_manual_note' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

@@ -74,6 +74,13 @@ const NAV: NavGroup[] = [
                 visible: canManageLeads,
             },
             {
+                label: 'Pesanan',
+                href: '/admin/orders',
+                icon: Package,
+                match: startsWith('/admin/orders'),
+                visible: canManageLeads,
+            },
+            {
                 label: 'Template balasan',
                 href: '/admin/lead-templates',
                 icon: MessageSquareQuote,
@@ -151,6 +158,13 @@ const NAV: NavGroup[] = [
     {
         label: 'Taksonomi',
         items: [
+            {
+                label: 'Kupon',
+                href: '/admin/coupons',
+                icon: Tags,
+                match: startsWith('/admin/coupons'),
+                visible: canManageContent,
+            },
             {
                 label: 'Kategori',
                 href: '/admin/kategori',

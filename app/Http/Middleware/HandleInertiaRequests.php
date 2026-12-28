@@ -36,6 +36,9 @@ class HandleInertiaRequests extends Middleware
                     ->map(fn (Service $service) => ['title' => $service->title, 'slug' => $service->slug])
                     ->all(),
             ],
+            'cart' => [
+                'count' => (int) collect((array) $request->session()->get('cart', []))->sum(),
+            ],
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

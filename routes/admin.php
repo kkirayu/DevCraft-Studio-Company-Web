@@ -3,12 +3,15 @@
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DesignBriefController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\LeadTemplateController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Site\PaymentController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PortfolioProjectController;
@@ -45,6 +48,8 @@ Route::middleware(['auth', 'active'])
             Route::post('/packages/{package}/publish', [PackageController::class, 'publish'])->name('packages.publish');
             Route::post('/packages/{package}/unpublish', [PackageController::class, 'unpublish'])->name('packages.unpublish');
 
+            Route::resource('coupons', CouponController::class)->except('show');
+
             Route::resource('faqs', FaqController::class)->except(['show', 'create', 'edit']);
             Route::resource('testimonials', TestimonialController::class)->except(['show', 'create', 'edit']);
             Route::resource('team', TeamMemberController::class)->except(['show'])->parameters(['team' => 'member']);
@@ -68,6 +73,11 @@ Route::middleware(['auth', 'active'])
             Route::post('/leads/{lead}/contacted', [LeadController::class, 'markContacted'])->name('leads.contacted');
             Route::patch('/leads/{lead}/follow-up', [LeadController::class, 'updateFollowUp'])->name('leads.follow-up');
             Route::post('/leads/{lead}/notes', [LeadController::class, 'storeNote'])->name('leads.notes.store');
+
+            Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::patch('/orders/{order}', [OrderController::class, 'update'])->name('orders.update');
+            Route::get('/orders/{order}/proofs/{proof}', [PaymentController::class, 'downloadProof'])->name('orders.proofs.download');
+            Route::get('/orders/{order}/proofs/{proof}/preview', [PaymentController::class, 'previewProof'])->name('orders.proofs.preview');
 
             Route::resource('lead-templates', LeadTemplateController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['lead-templates' => 'template']);
         });

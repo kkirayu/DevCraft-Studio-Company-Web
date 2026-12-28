@@ -58,11 +58,19 @@ export default function SettingsEdit({
         smtp_username: string(settings.smtp_username),
         smtp_password: '',
         smtp_encryption: string(settings.smtp_encryption),
+        payment_bank_name: string(settings.payment_bank_name),
+        payment_bank_account_name: string(settings.payment_bank_account_name),
+        payment_bank_account_number: string(settings.payment_bank_account_number),
+        payment_qris_image: string(settings.payment_qris_image),
+        payment_qris_file: null as File | null,
+        payment_qris_note: string(settings.payment_qris_note),
+        payment_invoice_note: string(settings.payment_invoice_note),
+        payment_manual_note: string(settings.payment_manual_note),
     });
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
-        form.put('/admin/settings', { preserveScroll: true, onSuccess: () => form.reset('smtp_password') });
+        form.put('/admin/settings', { preserveScroll: true, forceFormData: true, onSuccess: () => form.reset('smtp_password', 'payment_qris_file') });
     };
 
     const testMail = useForm({});
@@ -85,6 +93,18 @@ export default function SettingsEdit({
         >
             <form id="settings-form" onSubmit={submit} className="space-y-5">
                 <div className="grid gap-5 lg:grid-cols-2">
+                    <FormSection title="Pembayaran manual">
+                        <Field label="Nama bank" htmlFor="payment_bank_name"><Input id="payment_bank_name" value={form.data.payment_bank_name} onChange={(event) => form.setData('payment_bank_name', event.target.value)} placeholder="Contoh: BCA" /></Field>
+                        <Field label="Nama pemilik rekening" htmlFor="payment_bank_account_name"><Input id="payment_bank_account_name" value={form.data.payment_bank_account_name} onChange={(event) => form.setData('payment_bank_account_name', event.target.value)} /></Field>
+                        <Field label="Nomor rekening" htmlFor="payment_bank_account_number"><Input id="payment_bank_account_number" value={form.data.payment_bank_account_number} onChange={(event) => form.setData('payment_bank_account_number', event.target.value)} /></Field>
+                        {form.data.payment_qris_image ? <img src={form.data.payment_qris_image} alt="QRIS" className="max-h-48 w-full rounded-lg border border-border bg-white object-contain p-2" /> : null}
+                        <Field label="Upload QRIS baru" htmlFor="payment_qris_file" hint="JPG, PNG, WebP, atau AVIF. Maksimal 4 MB."><input id="payment_qris_file" type="file" accept=".jpg,.jpeg,.png,.webp,.avif" onChange={(event) => form.setData('payment_qris_file', event.target.files?.[0] ?? null)} className="block w-full text-sm text-muted-foreground" /></Field>
+                        <Field label="URL gambar QRIS" htmlFor="payment_qris_image" hint="Opsional. Diisi otomatis saat upload QRIS."><Input id="payment_qris_image" type="url" value={form.data.payment_qris_image} onChange={(event) => form.setData('payment_qris_image', event.target.value)} /></Field>
+                        <Field label="Catatan QRIS" htmlFor="payment_qris_note"><Textarea id="payment_qris_note" rows={2} value={form.data.payment_qris_note} onChange={(event) => form.setData('payment_qris_note', event.target.value)} /></Field>
+                        <Field label="Catatan invoice" htmlFor="payment_invoice_note"><Textarea id="payment_invoice_note" rows={2} value={form.data.payment_invoice_note} onChange={(event) => form.setData('payment_invoice_note', event.target.value)} /></Field>
+                        <Field label="Catatan pembayaran" htmlFor="payment_manual_note"><Textarea id="payment_manual_note" rows={2} value={form.data.payment_manual_note} onChange={(event) => form.setData('payment_manual_note', event.target.value)} /></Field>
+                    </FormSection>
+
                     <FormSection title="Brand">
                         <Field label="Nama brand" htmlFor="brand_name" required error={form.errors.brand_name}>
                             <Input id="brand_name" value={form.data.brand_name} onChange={(event) => form.setData('brand_name', event.target.value)} required />

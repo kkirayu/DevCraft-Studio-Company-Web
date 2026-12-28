@@ -17,6 +17,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'google_id',
+        'avatar',
         'password',
         'role',
         'is_active',
@@ -54,5 +56,10 @@ class User extends Authenticatable
     public function leadNotes(): HasMany
     {
         return $this->hasMany(LeadNote::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 }

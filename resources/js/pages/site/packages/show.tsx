@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight, Check, MessageCircle, Minus, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, MessageCircle, Minus, ShoppingCart, Sparkles } from 'lucide-react';
 import { useEffect } from 'react';
 
 import Breadcrumbs from '@/components/site/breadcrumbs';
@@ -24,7 +24,7 @@ export default function PackageShow({
     whatsappUrl: string | null;
     seo: Seo;
 }) {
-    const { site, whatsapp } = usePage<SharedProps>().props;
+    const { site, whatsapp, auth } = usePage<SharedProps>().props;
     const { track } = useAnalytics();
 
     useEffect(() => {
@@ -65,12 +65,20 @@ export default function PackageShow({
                         </div>
                         <div className="rounded-2xl border border-border bg-white p-5 shadow-soft">
                             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Estimasi biaya</p>
-                            <p className="mt-1 font-display text-2xl font-bold text-navy">{pkg.price_display}</p>
+                            <div className="mt-1 flex items-center gap-2">
+                                <p className="font-display text-2xl font-bold text-navy">{pkg.price_display}</p>
+                                {pkg.discount_label ? <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white">{pkg.discount_label}</span> : null}
+                            </div>
                             <p className="mt-1 text-xs text-muted-foreground">
                                 {pkg.billing_label}
                                 {pkg.timeline_label ? ` · ${pkg.timeline_label}` : ''}
                             </p>
                             <div className="mt-4 space-y-2">
+                                {(!auth.user || auth.user.role === 'customer') && pkg.billing_type !== 'custom' ? (
+                                    <Button asChild variant="outline" className="w-full rounded-xl">
+                                        <Link href={`/keranjang/${pkg.slug}`} method="post" as="button"><ShoppingCart className="h-4 w-4" aria-hidden="true" />Tambahkan ke keranjang</Link>
+                                    </Button>
+                                ) : null}
                                 <Button asChild className="w-full rounded-xl">
                                     <Link
                                         href={consultationHref}

@@ -28,13 +28,12 @@ export default function AuthShell({
                 </div>
 
                 <div className="relative max-w-md">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">Admin area</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-300">Akun DevCraft</p>
                     <h2 className="mt-4 font-display text-3xl font-bold leading-tight">
-                        Kelola konten, portfolio, dan prospek dari satu tempat.
+                        Masuk, kelola pesanan, dan lanjutkan proyek dari satu tempat.
                     </h2>
                     <p className="mt-4 text-sm leading-relaxed text-slate-300">
-                        Semua konten publik berasal dari data yang Anda kelola di sini. Tidak ada konten yang tampil sebelum
-                        dipublikasikan.
+                        Pelanggan dapat memantau status pekerjaan dan pembayaran. Tim dapat menggunakan akun mereka untuk mengelola layanan, konten, serta pesanan.
                     </p>
                 </div>
 
@@ -70,8 +69,7 @@ export default function AuthShell({
                     <a href="/" className="font-medium text-brand-700 hover:underline">
                         Kembali ke situs
                     </a>
-                    <span aria-hidden="true"> · </span>
-                    <span>Hanya untuk administrator</span>
+
                 </div>
             </main>
         </div>

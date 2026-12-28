@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             PortfolioSeeder::class,
             FaqSeeder::class,
             LeadReplyTemplateSeeder::class,
+            CouponSeeder::class,
             PageSeeder::class,
         ]);
     }
